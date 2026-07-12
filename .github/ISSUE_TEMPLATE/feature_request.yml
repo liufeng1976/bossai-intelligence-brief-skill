@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a focused improvement to the open Skill.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: Describe the Agent task that is currently difficult or impossible.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Keep the request within the public-source intelligence brief scope.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Example input and expected output
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope confirmation
+      options:
+        - label: This does not require automatic account login, customer messaging, publishing, payment, or destructive actions.
+          required: true
+        - label: I understand commercial integrations require a separate BossAI commercial license.
+          required: true

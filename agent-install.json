@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "bossai-intelligence-brief",
+  "displayName": "BossAI 情报晨报 Skill",
+  "version": "0.1.0",
+  "skillPath": "skill",
+  "entrypoint": "bin/bossai-intelligence-brief.mjs",
+  "runtime": {
+    "name": "node",
+    "minimumVersion": "20.11.0"
+  },
+  "supportedHosts": ["openclaw", "hermes", "claude", "codex"],
+  "verification": [
+    "npm test",
+    "npm run demo"
+  ],
+  "permissions": {
+    "default": ["public_network_read", "local_output_write"],
+    "optional": ["configured_webhook_post", "configured_llm_api_post"],
+    "forbidden": ["platform_login", "automatic_publish", "customer_message_send", "delete_external_data"]
+  },
+  "license": {
+    "type": "source-available-noncommercial",
+    "commercialAuthorizationRequired": true,
+    "licensor": "刘风 / BossAI"
+  }
+}

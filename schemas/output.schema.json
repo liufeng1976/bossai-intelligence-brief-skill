@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bossai.example/schemas/intelligence-brief-output.schema.json",
+  "title": "BossAI Intelligence Brief Output",
+  "type": "object",
+  "required": ["meta", "stats", "tiers", "contentIdeas", "sources"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["generatedAt", "topics", "llm"],
+      "properties": {
+        "generatedAt": { "type": "string" },
+        "topics": { "type": "array", "items": { "type": "string" } },
+        "llm": {
+          "type": "object",
+          "required": ["used"],
+          "properties": { "used": { "type": "boolean" } },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "stats": {
+      "type": "object",
+      "required": ["mustRead", "quickRead", "skipped", "sourcesConfigured", "sourcesSucceeded", "sourcesFailed"],
+      "additionalProperties": { "type": ["number", "integer"] }
+    },
+    "tiers": {
+      "type": "object",
+      "required": ["mustRead", "quickRead", "skipped"],
+      "properties": {
+        "mustRead": { "$ref": "#/$defs/items" },
+        "quickRead": { "$ref": "#/$defs/items" },
+        "skipped": { "$ref": "#/$defs/items" }
+      }
+    },
+    "contentIdeas": { "type": "array" },
+    "sources": { "type": "array" }
+  },
+  "$defs": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "url", "sourceId", "score", "tier"],
+        "properties": {
+          "title": { "type": "string" },
+          "url": { "type": "string" },
+          "sourceId": { "type": "string" },
+          "score": { "type": "number" },
+          "tier": { "enum": ["MUST_READ", "QUICK_READ", "SKIP"] }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

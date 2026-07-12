@@ -1,0 +1,259 @@
+{
+  "name": "BossAI AI与电商每日情报晨报",
+  "language": "zh-CN",
+  "timezone": "Asia/Shanghai",
+  "lookbackHours": 24,
+  "maxItems": 80,
+  "mustReadCount": 5,
+  "quickReadCount": 15,
+  "includeSkipped": true,
+  "topics": [
+    "AI",
+    "AI Agent",
+    "Agent",
+    "OpenAI",
+    "LLM",
+    "GPT",
+    "人工智能",
+    "电商自动化",
+    "内容营销",
+    "SaaS",
+    "OpenClaw",
+    "Claude",
+    "Codex",
+    "Gemini",
+    "Qwen",
+    "Amazon",
+    "Shopify"
+  ],
+  "llm": {
+    "enabled": false,
+    "baseUrlEnv": "BOSSAI_LLM_BASE_URL",
+    "apiKeyEnv": "BOSSAI_LLM_API_KEY",
+    "modelEnv": "BOSSAI_LLM_MODEL",
+    "defaultBaseUrl": "https://api.openai.com/v1",
+    "defaultModel": "gpt-4.1-mini"
+  },
+  "notification": {
+    "enabled": false,
+    "webhookUrlEnv": "BOSSAI_BRIEF_WEBHOOK_URL"
+  },
+  "sources": [
+    {
+      "id": "hackernews-top",
+      "label": "Hacker News Top Stories",
+      "type": "hackernews",
+      "url": "https://hacker-news.firebaseio.com/v0/topstories.json",
+      "weight": 1.4,
+      "limit": 35,
+      "tags": ["AI", "开发者", "SaaS"]
+    },
+    {
+      "id": "arxiv-cs-ai",
+      "label": "ArXiv cs.AI",
+      "type": "arxiv",
+      "url": "https://export.arxiv.org/rss/cs.AI",
+      "weight": 1.3,
+      "limit": 20,
+      "tags": ["AI", "研究"]
+    },
+    {
+      "id": "arxiv-cs-lg",
+      "label": "ArXiv cs.LG",
+      "type": "arxiv",
+      "url": "https://export.arxiv.org/rss/cs.LG",
+      "weight": 1.2,
+      "limit": 20,
+      "tags": ["机器学习", "研究"]
+    },
+    {
+      "id": "arxiv-cs-cl",
+      "label": "ArXiv cs.CL",
+      "type": "arxiv",
+      "url": "https://export.arxiv.org/rss/cs.CL",
+      "weight": 1.2,
+      "limit": 20,
+      "tags": ["LLM", "自然语言"]
+    },
+    {
+      "id": "arxiv-cs-cv",
+      "label": "ArXiv cs.CV",
+      "type": "arxiv",
+      "url": "https://export.arxiv.org/rss/cs.CV",
+      "weight": 1.1,
+      "limit": 20,
+      "tags": ["图像", "视频生成"]
+    },
+    {
+      "id": "arxiv-cs-ro",
+      "label": "ArXiv cs.RO",
+      "type": "arxiv",
+      "url": "https://export.arxiv.org/rss/cs.RO",
+      "weight": 1.0,
+      "limit": 15,
+      "tags": ["机器人", "Agent"]
+    },
+    {
+      "id": "reddit-local-llama",
+      "label": "Reddit r/LocalLLaMA",
+      "type": "reddit",
+      "url": "https://www.reddit.com/r/LocalLLaMA/.rss",
+      "weight": 1.3,
+      "limit": 20,
+      "tags": ["开源模型", "LLM"]
+    },
+    {
+      "id": "reddit-machine-learning",
+      "label": "Reddit r/MachineLearning",
+      "type": "reddit",
+      "url": "https://www.reddit.com/r/MachineLearning/.rss",
+      "weight": 1.2,
+      "limit": 20,
+      "tags": ["机器学习", "研究"]
+    },
+    {
+      "id": "reddit-artificial",
+      "label": "Reddit r/artificial",
+      "type": "reddit",
+      "url": "https://www.reddit.com/r/artificial/.rss",
+      "weight": 1.0,
+      "limit": 20,
+      "tags": ["AI", "趋势"]
+    },
+    {
+      "id": "reddit-chatgpt",
+      "label": "Reddit r/ChatGPT",
+      "type": "reddit",
+      "url": "https://www.reddit.com/r/ChatGPT/.rss",
+      "weight": 1.0,
+      "limit": 20,
+      "tags": ["ChatGPT", "用户反馈"]
+    },
+    {
+      "id": "reddit-saas",
+      "label": "Reddit r/SaaS",
+      "type": "reddit",
+      "url": "https://www.reddit.com/r/SaaS/.rss",
+      "weight": 1.2,
+      "limit": 20,
+      "tags": ["SaaS", "创业"]
+    },
+    {
+      "id": "reddit-startups",
+      "label": "Reddit r/startups",
+      "type": "reddit",
+      "url": "https://www.reddit.com/r/startups/.rss",
+      "weight": 1.1,
+      "limit": 20,
+      "tags": ["创业", "产品"]
+    },
+    {
+      "id": "reddit-entrepreneur",
+      "label": "Reddit r/Entrepreneur",
+      "type": "reddit",
+      "url": "https://www.reddit.com/r/Entrepreneur/.rss",
+      "weight": 1.1,
+      "limit": 20,
+      "tags": ["创业", "商业"]
+    },
+    {
+      "id": "reddit-smallbusiness",
+      "label": "Reddit r/smallbusiness",
+      "type": "reddit",
+      "url": "https://www.reddit.com/r/smallbusiness/.rss",
+      "weight": 1.1,
+      "limit": 20,
+      "tags": ["小企业", "真实痛点"]
+    },
+    {
+      "id": "reddit-ecommerce",
+      "label": "Reddit r/ecommerce",
+      "type": "reddit",
+      "url": "https://www.reddit.com/r/ecommerce/.rss",
+      "weight": 1.3,
+      "limit": 20,
+      "tags": ["电商", "卖家痛点"]
+    },
+    {
+      "id": "reddit-shopify",
+      "label": "Reddit r/shopify",
+      "type": "reddit",
+      "url": "https://www.reddit.com/r/shopify/.rss",
+      "weight": 1.3,
+      "limit": 20,
+      "tags": ["Shopify", "独立站"]
+    },
+    {
+      "id": "reddit-amazon-seller",
+      "label": "Reddit r/AmazonSeller",
+      "type": "reddit",
+      "url": "https://www.reddit.com/r/AmazonSeller/.rss",
+      "weight": 1.3,
+      "limit": 20,
+      "tags": ["Amazon", "卖家"]
+    },
+    {
+      "id": "github-changelog",
+      "label": "GitHub Changelog",
+      "type": "rss",
+      "url": "https://github.blog/changelog/feed/",
+      "weight": 1.1,
+      "limit": 15,
+      "tags": ["开发工具", "Codex"]
+    },
+    {
+      "id": "google-ai-blog",
+      "label": "Google AI Blog",
+      "type": "rss",
+      "url": "https://blog.google/technology/ai/rss/",
+      "weight": 1.2,
+      "limit": 15,
+      "tags": ["Google", "AI"]
+    },
+    {
+      "id": "openai-news",
+      "label": "OpenAI News",
+      "type": "rss",
+      "url": "https://openai.com/news/rss.xml",
+      "weight": 1.4,
+      "limit": 15,
+      "tags": ["OpenAI", "ChatGPT", "Codex"]
+    },
+    {
+      "id": "product-hunt",
+      "label": "Product Hunt",
+      "type": "rss",
+      "url": "https://www.producthunt.com/feed",
+      "weight": 1.2,
+      "limit": 20,
+      "tags": ["新产品", "SaaS"]
+    },
+    {
+      "id": "techcrunch-ai",
+      "label": "TechCrunch AI",
+      "type": "rss",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "weight": 1.0,
+      "limit": 15,
+      "tags": ["AI新闻", "融资"]
+    },
+    {
+      "id": "shopify-blog",
+      "label": "Shopify Blog",
+      "type": "rss",
+      "url": "https://www.shopify.com/blog.atom",
+      "weight": 1.0,
+      "limit": 15,
+      "tags": ["Shopify", "电商运营"]
+    },
+    {
+      "id": "stripe-blog",
+      "label": "Stripe Blog",
+      "type": "rss",
+      "url": "https://stripe.com/blog/feed.rss",
+      "weight": 0.9,
+      "limit": 15,
+      "tags": ["支付", "SaaS"]
+    }
+  ]
+}

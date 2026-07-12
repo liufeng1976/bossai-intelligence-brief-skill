@@ -1,0 +1,50 @@
+{
+  "name": "BossAI 情报晨报演示",
+  "language": "zh-CN",
+  "timezone": "Asia/Shanghai",
+  "lookbackHours": 168,
+  "maxItems": 20,
+  "mustReadCount": 3,
+  "quickReadCount": 4,
+  "includeSkipped": true,
+  "topics": ["AI Agent", "电商自动化", "SaaS", "内容营销", "Amazon", "Shopify"],
+  "llm": { "enabled": false },
+  "notification": { "enabled": false },
+  "sources": [
+    {
+      "id": "hackernews-top",
+      "label": "Hacker News Top Stories",
+      "type": "hackernews",
+      "weight": 1.4,
+      "limit": 10,
+      "tags": ["AI", "SaaS"]
+    },
+    {
+      "id": "arxiv-cs-ai",
+      "label": "ArXiv cs.AI",
+      "type": "arxiv",
+      "url": "https://export.arxiv.org/rss/cs.AI",
+      "weight": 1.3,
+      "limit": 10,
+      "tags": ["AI Agent", "研究"]
+    },
+    {
+      "id": "reddit-ecommerce",
+      "label": "Reddit r/ecommerce",
+      "type": "reddit",
+      "url": "https://www.reddit.com/r/ecommerce/.rss",
+      "weight": 1.3,
+      "limit": 10,
+      "tags": ["电商自动化", "用户痛点"]
+    },
+    {
+      "id": "shopify-blog",
+      "label": "Shopify Blog",
+      "type": "rss",
+      "url": "https://www.shopify.com/blog.atom",
+      "weight": 1.0,
+      "limit": 10,
+      "tags": ["Shopify", "内容营销"]
+    }
+  ]
+}

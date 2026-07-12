@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bossai.example/schemas/intelligence-brief-config.schema.json",
+  "title": "BossAI Intelligence Brief Configuration",
+  "type": "object",
+  "required": ["topics", "sources"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "language": { "enum": ["zh-CN", "en"] },
+    "timezone": { "type": "string", "minLength": 1 },
+    "lookbackHours": { "type": "integer", "minimum": 1, "maximum": 168 },
+    "maxItems": { "type": "integer", "minimum": 5, "maximum": 500 },
+    "mustReadCount": { "type": "integer", "minimum": 1, "maximum": 30 },
+    "quickReadCount": { "type": "integer", "minimum": 1, "maximum": 100 },
+    "includeSkipped": { "type": "boolean" },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "llm": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "baseUrlEnv": { "type": "string" },
+        "apiKeyEnv": { "type": "string" },
+        "modelEnv": { "type": "string" },
+        "defaultBaseUrl": { "type": "string" },
+        "defaultModel": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "notification": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "webhookUrlEnv": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "type"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "label": { "type": "string" },
+          "type": { "enum": ["hackernews", "rss", "atom", "reddit", "arxiv"] },
+          "url": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "weight": { "type": "number", "minimum": 0.1, "maximum": 5 },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "fallbackUrls": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "headers": { "type": "object", "additionalProperties": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": true
+}

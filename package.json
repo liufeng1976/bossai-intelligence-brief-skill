@@ -1,0 +1,42 @@
+{
+  "name": "bossai-intelligence-brief-skill",
+  "version": "0.1.0",
+  "description": "Agent-installable open skill that collects public sources, triages information into must-read/quick-read/skip, and generates a daily intelligence brief.",
+  "type": "module",
+  "private": false,
+  "bin": {
+    "bossai-intelligence-brief-skill": "scripts/agent-bootstrap.mjs",
+    "bossai-intelligence-brief": "bin/bossai-intelligence-brief.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node bin/bossai-intelligence-brief.mjs run --config examples/demo-config.json --fixture examples/demo-items.json --output outputs/demo",
+    "validate": "node bin/bossai-intelligence-brief.mjs validate --config config/sources.example.json",
+    "check": "npm run validate && npm test && npm run demo && npm pack --dry-run",
+    "agent:install": "node scripts/agent-bootstrap.mjs",
+    "skill:install": "node scripts/install-skill.mjs"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "keywords": [
+    "agent-skill",
+    "intelligence",
+    "daily-brief",
+    "hacker-news",
+    "arxiv",
+    "reddit",
+    "rss",
+    "bossai"
+  ],
+  "author": "刘风 / BossAI",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liufeng1976/bossai-intelligence-brief-skill.git"
+  },
+  "homepage": "https://github.com/liufeng1976/bossai-intelligence-brief-skill#readme",
+  "bugs": {
+    "url": "https://github.com/liufeng1976/bossai-intelligence-brief-skill/issues"
+  }
+}

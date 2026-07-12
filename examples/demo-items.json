@@ -1,0 +1,65 @@
+[
+  {
+    "sourceId": "hackernews-top",
+    "title": "Open-source AI Agent framework adds durable workflows for small SaaS teams",
+    "url": "https://example.com/agent-workflows",
+    "summary": "A practical release focused on retryable tasks, human approval gates, and local execution.",
+    "engagement": { "score": 186, "comments": 74 }
+  },
+  {
+    "sourceId": "hackernews-top",
+    "title": "Why most AI demos fail when moved into production",
+    "url": "https://example.com/ai-production-failures",
+    "summary": "The author argues that observability, permissions, and workflow ownership matter more than another prompt.",
+    "engagement": { "score": 130, "comments": 51 }
+  },
+  {
+    "sourceId": "hackernews-top",
+    "title": "A new CSS utility library for static websites",
+    "url": "https://example.com/css-library",
+    "summary": "A lightweight collection of layout utilities.",
+    "engagement": { "score": 45, "comments": 12 }
+  },
+  {
+    "sourceId": "arxiv-cs-ai",
+    "title": "Reliable tool use for autonomous AI Agent systems",
+    "url": "https://arxiv.org/abs/2607.00001",
+    "summary": "The paper evaluates tool selection, recovery, and human approval for long-running AI Agent workflows."
+  },
+  {
+    "sourceId": "arxiv-cs-ai",
+    "title": "Benchmarking memory compression for language models",
+    "url": "https://arxiv.org/abs/2607.00002",
+    "summary": "A benchmark of context compression approaches for long documents."
+  },
+  {
+    "sourceId": "reddit-ecommerce",
+    "title": "Shopify sellers are spending hours every week answering the same shipping questions",
+    "url": "https://www.reddit.com/r/ecommerce/comments/example1",
+    "summary": "Store owners discuss repetitive order-status and delivery-delay support work."
+  },
+  {
+    "sourceId": "reddit-ecommerce",
+    "title": "What content automation actually works for a small Amazon brand?",
+    "url": "https://www.reddit.com/r/ecommerce/comments/example2",
+    "summary": "A seller asks for a repeatable content marketing workflow that does not require a full agency."
+  },
+  {
+    "sourceId": "reddit-ecommerce",
+    "title": "Packaging supplier recommendations",
+    "url": "https://www.reddit.com/r/ecommerce/comments/example3",
+    "summary": "A discussion about box vendors and minimum order quantities."
+  },
+  {
+    "sourceId": "shopify-blog",
+    "title": "A practical guide to content marketing for Shopify merchants",
+    "url": "https://www.shopify.com/blog/example-content-marketing",
+    "summary": "A guide to turning customer questions into a weekly content calendar."
+  },
+  {
+    "sourceId": "shopify-blog",
+    "title": "How to organize product photography",
+    "url": "https://www.shopify.com/blog/example-photography",
+    "summary": "A basic checklist for product photo shoots."
+  }
+]
