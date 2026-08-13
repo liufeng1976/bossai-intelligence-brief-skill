@@ -48,8 +48,12 @@ export async function runPipeline({ config, outputDir, fixturePath, push = false
     ? await pushWebhook(buildPushPayload(result), config, env, fetchImpl)
     : { attempted: false, ok: false, reason: "not requested" };
 
+  const status = getRunStatus(result.stats);
+
   const manifest = {
     ok: true,
+    status,
+    allSourcesSucceeded: status === "complete",
     version: 1,
     generatedAt: result.meta.generatedAt,
     fixtureMode: Boolean(fixturePath),
@@ -70,4 +74,10 @@ async function loadFixture(fixturePath) {
   const parsed = JSON.parse(raw);
   if (!Array.isArray(parsed)) throw new Error(`Fixture ${absolute} must contain a JSON array.`);
   return parsed;
+}
+
+function getRunStatus(stats) {
+  if (stats.sourcesFailed === 0) return "complete";
+  if (stats.sourcesSucceeded === 0) return "failed";
+  return "partial";
 }

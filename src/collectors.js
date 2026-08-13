@@ -216,11 +216,26 @@ function firstTag(block, tag) {
 
 function extractLink(block) {
   const rss = firstTag(block, "link");
-  if (rss && !rss.includes("<")) return stripCdata(rss).trim();
-  const atomAlternate = block.match(/<link\b[^>]*rel=["']alternate["'][^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
-  if (atomAlternate) return atomAlternate[1];
-  const atomAny = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
-  return atomAny?.[1] || "";
+  const rssUrl = stripCdata(rss).trim();
+  if (rssUrl && !rssUrl.includes("<")) return rssUrl;
+
+  const linkTags = [...block.matchAll(/<link\b[^>]*\/?\s*>/gi)].map((match) => match[0]);
+  for (const tag of linkTags) {
+    const rel = extractAttribute(tag, "rel").toLowerCase().split(/\s+/);
+    const href = extractAttribute(tag, "href");
+    if (href && rel.includes("alternate")) return href;
+  }
+  for (const tag of linkTags) {
+    const href = extractAttribute(tag, "href");
+    if (href) return href;
+  }
+  return "";
+}
+
+function extractAttribute(tag, name) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = String(tag || "").match(new RegExp(`\\b${escaped}\\s*=\\s*(["'])(.*?)\\1`, "i"));
+  return match?.[2] || "";
 }
 
 function stripTags(value) {

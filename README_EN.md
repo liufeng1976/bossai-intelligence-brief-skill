@@ -81,6 +81,7 @@ Use the host agent scheduler, Windows Task Scheduler, cron, or CI to call the sa
 ## Truthfulness and safety
 
 - Failed sources remain visible in the manifest and report.
+- `manifest.ok=true` means the output files were generated; `manifest.status` is `complete`, `partial`, or `failed` according to source health.
 - Empty feeds are separated from failed feeds.
 - Public posts are evidence, not verified demand or revenue.
 - The Skill does not log in, publish, message customers, pay, refund, or delete external data.

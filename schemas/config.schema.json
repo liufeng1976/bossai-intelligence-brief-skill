@@ -16,7 +16,7 @@
     "topics": {
       "type": "array",
       "minItems": 1,
-      "items": { "type": "string", "minLength": 1 }
+      "items": { "type": "string", "minLength": 1, "pattern": "\\S" }
     },
     "llm": {
       "type": "object",
@@ -26,7 +26,8 @@
         "apiKeyEnv": { "type": "string" },
         "modelEnv": { "type": "string" },
         "defaultBaseUrl": { "type": "string" },
-        "defaultModel": { "type": "string" }
+        "defaultModel": { "type": "string" },
+        "timeoutMs": { "type": "integer", "minimum": 5000, "maximum": 120000 }
       },
       "additionalProperties": true
     },
@@ -34,13 +35,24 @@
       "type": "object",
       "properties": {
         "enabled": { "type": "boolean" },
-        "webhookUrlEnv": { "type": "string" }
+        "webhookUrlEnv": { "type": "string" },
+        "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 60000 }
       },
       "additionalProperties": true
     },
     "sources": {
       "type": "array",
       "minItems": 1,
+      "contains": {
+        "anyOf": [
+          { "not": { "required": ["enabled"] } },
+          {
+            "required": ["enabled"],
+            "properties": { "enabled": { "const": true } }
+          }
+        ]
+      },
+      "minContains": 1,
       "items": {
         "type": "object",
         "required": ["id", "type"],
@@ -48,15 +60,38 @@
           "id": { "type": "string", "minLength": 1 },
           "label": { "type": "string" },
           "type": { "enum": ["hackernews", "rss", "atom", "reddit", "arxiv"] },
-          "url": { "type": "string" },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://"
+          },
           "enabled": { "type": "boolean" },
           "weight": { "type": "number", "minimum": 0.1, "maximum": 5 },
           "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
           "tags": { "type": "array", "items": { "type": "string" } },
-          "fallbackUrls": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "fallbackUrls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "format": "uri",
+              "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://"
+            }
+          },
           "headers": { "type": "object", "additionalProperties": { "type": "string" } }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "required": ["type"],
+              "properties": {
+                "type": { "enum": ["rss", "atom", "reddit", "arxiv"] }
+              }
+            },
+            "then": { "required": ["url"] }
+          }
+        ]
       }
     }
   },

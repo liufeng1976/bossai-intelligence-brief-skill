@@ -127,6 +127,8 @@ brief.json     Agent 可继续处理的结构化结果
 manifest.json  本次运行、来源成功/失败和文件清单
 ```
 
+`manifest.ok=true` 表示报告文件成功生成；`manifest.status` 用 `complete`、`partial` 或 `failed` 区分全部信源成功、部分信源失败和全部信源失败。自动化任务不能只检查 `ok`，还应读取 `status` 和 `sourcesFailed`。
+
 ## Agent 安装
 
 Skill 文件位于：

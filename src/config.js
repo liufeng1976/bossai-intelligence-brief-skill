@@ -20,12 +20,19 @@ export function normalizeConfig(input, sourcePath = "<memory>") {
     throw new Error(`Configuration at ${sourcePath} must be a JSON object.`);
   }
 
-  const topics = Array.isArray(input.topics)
-    ? input.topics.map((value) => String(value).trim()).filter(Boolean)
-    : [];
-  if (topics.length === 0) {
+  if (!Array.isArray(input.topics) || input.topics.length === 0) {
     throw new Error(`Configuration at ${sourcePath} must include at least one topic.`);
   }
+  const topics = input.topics.map((value, index) => {
+    if (typeof value !== "string") {
+      throw new Error(`Topic #${index + 1} in configuration at ${sourcePath} must be a string.`);
+    }
+    const topic = value.trim();
+    if (!topic) {
+      throw new Error(`Topic #${index + 1} in configuration at ${sourcePath} must not be empty.`);
+    }
+    return topic;
+  });
 
   if (!Array.isArray(input.sources) || input.sources.length === 0) {
     throw new Error(`Configuration at ${sourcePath} must include at least one source.`);
@@ -33,15 +40,18 @@ export function normalizeConfig(input, sourcePath = "<memory>") {
 
   const ids = new Set();
   const sources = input.sources.map((source, index) => normalizeSource(source, index, ids));
+  if (!sources.some((source) => source.enabled)) {
+    throw new Error(`Configuration at ${sourcePath} must include at least one enabled source.`);
+  }
 
   return {
     name: String(input.name || "BossAI Daily Intelligence Brief"),
     language: input.language === "en" ? "en" : "zh-CN",
     timezone: String(input.timezone || "Asia/Shanghai"),
-    lookbackHours: clampNumber(input.lookbackHours, 24, 1, 168),
-    maxItems: clampNumber(input.maxItems, 60, 5, 500),
-    mustReadCount: clampNumber(input.mustReadCount, 5, 1, 30),
-    quickReadCount: clampNumber(input.quickReadCount, 12, 1, 100),
+    lookbackHours: normalizeNumber(input.lookbackHours, 24, "lookbackHours", 1, 168, true),
+    maxItems: normalizeNumber(input.maxItems, 60, "maxItems", 5, 500, true),
+    mustReadCount: normalizeNumber(input.mustReadCount, 5, "mustReadCount", 1, 30, true),
+    quickReadCount: normalizeNumber(input.quickReadCount, 12, "quickReadCount", 1, 100, true),
     includeSkipped: input.includeSkipped !== false,
     topics,
     sources,
@@ -64,25 +74,21 @@ function normalizeSource(source, index, ids) {
     throw new Error(`Source ${id} has unsupported type: ${type}`);
   }
 
-  const url = String(source.url || "").trim();
-  if (type !== "hackernews" && !url) {
-    throw new Error(`Source ${id} requires url.`);
-  }
+  const url = normalizeHttpUrl(source.url, `Source ${id} url`, type !== "hackernews");
+  const enabled = normalizeBoolean(source.enabled, true, `Source ${id} enabled`);
 
   return {
     id,
     label: String(source.label || id),
     type,
     url,
-    enabled: source.enabled !== false,
-    weight: clampNumber(source.weight, 1, 0.1, 5),
-    limit: clampNumber(source.limit, type === "hackernews" ? 30 : 20, 1, 100),
+    enabled,
+    weight: normalizeNumber(source.weight, 1, `Source ${id} weight`, 0.1, 5, false),
+    limit: normalizeNumber(source.limit, type === "hackernews" ? 30 : 20, `Source ${id} limit`, 1, 100, true),
     tags: Array.isArray(source.tags)
       ? source.tags.map((value) => String(value).trim()).filter(Boolean)
       : [],
-    fallbackUrls: Array.isArray(source.fallbackUrls)
-      ? source.fallbackUrls.map((value) => String(value).trim()).filter(Boolean)
-      : [],
+    fallbackUrls: normalizeFallbackUrls(source.fallbackUrls, id),
     headers: normalizeHeaders(source.headers),
   };
 }
@@ -105,7 +111,7 @@ function normalizeLlm(value) {
     modelEnv: String(input.modelEnv || "BOSSAI_LLM_MODEL"),
     defaultBaseUrl: String(input.defaultBaseUrl || "https://api.openai.com/v1"),
     defaultModel: String(input.defaultModel || "gpt-4.1-mini"),
-    timeoutMs: clampNumber(input.timeoutMs, 45000, 5000, 120000),
+    timeoutMs: normalizeNumber(input.timeoutMs, 45000, "llm.timeoutMs", 5000, 120000, true),
   };
 }
 
@@ -114,12 +120,60 @@ function normalizeNotification(value) {
   return {
     enabled: input.enabled === true,
     webhookUrlEnv: String(input.webhookUrlEnv || "BOSSAI_BRIEF_WEBHOOK_URL"),
-    timeoutMs: clampNumber(input.timeoutMs, 15000, 1000, 60000),
+    timeoutMs: normalizeNumber(input.timeoutMs, 15000, "notification.timeoutMs", 1000, 60000, true),
   };
 }
 
-function clampNumber(value, fallback, min, max) {
-  const number = Number(value);
-  if (!Number.isFinite(number)) return fallback;
-  return Math.min(max, Math.max(min, Math.round(number)));
+function normalizeFallbackUrls(value, sourceId) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) {
+    throw new Error(`Source ${sourceId} fallbackUrls must be an array.`);
+  }
+  return value.map((url, index) => (
+    normalizeHttpUrl(url, `Source ${sourceId} fallbackUrls[${index}]`, true)
+  ));
+}
+
+function normalizeHttpUrl(value, label, required) {
+  if (value === undefined) {
+    if (required) throw new Error(`${label.replace(/ url$/, "")} requires url.`);
+    return "";
+  }
+  if (typeof value !== "string") {
+    throw new Error(`${label} must be an HTTP(S) URL string.`);
+  }
+
+  const normalized = value.trim();
+  let url;
+  try {
+    url = new URL(normalized);
+  } catch {
+    throw new Error(`${label} must be a valid HTTP(S) URL.`);
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error(`${label} must use HTTP or HTTPS.`);
+  }
+  return normalized;
+}
+
+function normalizeBoolean(value, fallback, label) {
+  if (value === undefined) return fallback;
+  if (typeof value !== "boolean") {
+    throw new Error(`${label} must be a boolean.`);
+  }
+  return value;
+}
+
+function normalizeNumber(value, fallback, label, min, max, integer) {
+  if (value === undefined) return fallback;
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error(`${label} must be a finite number.`);
+  }
+  if (integer && !Number.isInteger(value)) {
+    throw new Error(`${label} must be an integer.`);
+  }
+  if (value < min || value > max) {
+    throw new Error(`${label} must be between ${min} and ${max}.`);
+  }
+  return value;
 }

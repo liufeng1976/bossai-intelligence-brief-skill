@@ -35,7 +35,7 @@ C:\Users\<USER>\bossai-intelligence-brief-skill
 让宿主 Agent 每天 07:00 执行：
 
 ```text
-在 BossAI Intelligence Brief Skill 目录运行实时晨报命令；读取 manifest.json；只有 ok=true 才向用户推送 brief.md 摘要；明确列出失败信源；不要隐藏错误；不要自动发布到社交平台。
+在 BossAI Intelligence Brief Skill 目录运行实时晨报命令；读取 manifest.json；`ok=true` 表示报告文件已成功生成，`status=complete|partial|failed` 表示信源健康状态；只有生成成功后才向用户推送 brief.md 摘要；遇到 partial 或 failed 必须明确列出失败信源；不要隐藏错误；不要自动发布到社交平台。
 ```
 
 ## 上线前检查

@@ -1,11 +1,12 @@
 import { cp, mkdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 const options = parseOptions(process.argv.slice(2));
 if (!options.target) fail("--target <agent skills directory> is required.");
 
-const root = process.cwd();
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = path.join(root, "skill");
 await requireDirectory(source, `Skill source is missing: ${source}`);
 

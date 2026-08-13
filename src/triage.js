@@ -119,6 +119,10 @@ export async function applyLlmReview(classified, config, env = process.env, fetc
       matchedTopics: item.matchedTopics,
     }));
 
+  if (candidates.length === 0) {
+    return { classified, llm: { used: false, reason: "no candidates" } };
+  }
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), config.llm.timeoutMs);
   try {
@@ -156,17 +160,60 @@ export async function applyLlmReview(classified, config, env = process.env, fetc
       signal: controller.signal,
     });
 
-    if (!response.ok) throw new Error(`LLM HTTP ${response.status}`);
-    const payload = await response.json();
+    if (!response.ok) {
+      return { classified, llm: { used: false, reason: `LLM HTTP ${response.status}` } };
+    }
+
+    let payload;
+    try {
+      payload = await response.json();
+    } catch (error) {
+      if (error.name === "AbortError") throw error;
+      return { classified, llm: { used: false, reason: "invalid LLM response" } };
+    }
     const text = payload?.choices?.[0]?.message?.content;
-    const parsed = JSON.parse(text);
-    const reviewed = mergeLlmReview(classified, parsed?.items || [], config);
+    if (typeof text !== "string") {
+      return { classified, llm: { used: false, reason: "invalid LLM response" } };
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      return { classified, llm: { used: false, reason: "invalid LLM response" } };
+    }
+    if (!isCompleteLlmReview(parsed?.items, candidates)) {
+      return { classified, llm: { used: false, reason: "invalid LLM review" } };
+    }
+
+    const reviewed = mergeLlmReview(classified, parsed.items, config);
     return { classified: reviewed, llm: { used: true, model } };
   } catch (error) {
-    return { classified, llm: { used: false, reason: error.name === "AbortError" ? "timeout" : error.message } };
+    return {
+      classified,
+      // Avoid surfacing transport errors because they can contain the endpoint or credentials.
+      llm: { used: false, reason: error.name === "AbortError" ? "timeout" : "LLM request failed" },
+    };
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function isCompleteLlmReview(reviewItems, candidates) {
+  if (!Array.isArray(reviewItems) || reviewItems.length !== candidates.length) return false;
+  const expected = new Set(candidates.map((item) => item.fingerprint));
+  if (expected.size !== candidates.length) return false;
+
+  const seen = new Set();
+  for (const item of reviewItems) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+    if (typeof item.fingerprint !== "string" || !expected.has(item.fingerprint) || seen.has(item.fingerprint)) {
+      return false;
+    }
+    if (!["MUST_READ", "QUICK_READ", "SKIP"].includes(item.tier)) return false;
+    seen.add(item.fingerprint);
+  }
+  return seen.size === expected.size;
 }
 
 function mergeLlmReview(classified, reviewItems, config) {

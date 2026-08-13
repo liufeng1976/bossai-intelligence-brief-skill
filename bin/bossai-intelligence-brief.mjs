@@ -19,6 +19,8 @@ try {
     });
     printJson({
       ok: true,
+      status: execution.manifest.status,
+      allSourcesSucceeded: execution.manifest.allSourcesSucceeded,
       command,
       outputs: execution.files,
       stats: execution.result.stats,

@@ -20,6 +20,20 @@ test("parseXmlFeed parses Atom entries and alternate links", () => {
   assert.equal(items[0].url, "https://example.com/agent");
 });
 
+test("parseXmlFeed accepts RSS links wrapped in CDATA", () => {
+  const xml = `<?xml version="1.0"?><rss><channel><item><title>CDATA link</title><link><![CDATA[https://example.com/cdata?x=1&amp;y=2]]></link></item></channel></rss>`;
+  const items = parseXmlFeed(xml);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].url, "https://example.com/cdata?x=1&y=2");
+});
+
+test("parseXmlFeed prefers Atom alternate links regardless of attribute order", () => {
+  const xml = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><id>abc</id><title>Ordered attributes</title><link href="https://example.com/self" rel="self"/><link href="https://example.com/article" rel="alternate"/></entry></feed>`;
+  const items = parseXmlFeed(xml);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].url, "https://example.com/article");
+});
+
 test("collectSource uses a configured fallback feed after a primary failure", async () => {
   const xml = `<?xml version="1.0"?><rss><channel><item><title>Fallback item</title><link>https://example.com/item</link></item></channel></rss>`;
   const calls = [];

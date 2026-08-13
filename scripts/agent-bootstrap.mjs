@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const options = parseOptions(process.argv.slice(2));
 const agent = String(options.agent || "").toLowerCase();
@@ -12,8 +13,8 @@ if (!supported.has(agent)) {
   fail("--agent must be one of: openclaw, hermes, claude, codex.");
 }
 
-const root = process.cwd();
-await requireDirectory(path.join(root, "skill"), "Run the installer from the repository root; skill/ is missing.");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+await requireDirectory(path.join(root, "skill"), `Skill source is missing: ${path.join(root, "skill")}`);
 await verifyRuntime();
 await runNpm(["test"], root);
 await runNpm(["run", "demo"], root);

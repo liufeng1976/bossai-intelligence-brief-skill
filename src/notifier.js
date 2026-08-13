@@ -17,13 +17,16 @@ export async function pushWebhook(payload, config, env = process.env, fetchImpl 
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
-    if (!response.ok) throw new Error(`Webhook HTTP ${response.status}`);
+    if (!response.ok) {
+      return { attempted: true, ok: false, reason: `Webhook HTTP ${response.status}` };
+    }
     return { attempted: true, ok: true, status: response.status };
   } catch (error) {
     return {
       attempted: true,
       ok: false,
-      reason: error.name === "AbortError" ? "timeout" : error.message,
+      // Transport errors can contain the full webhook URL, which is a secret.
+      reason: error.name === "AbortError" ? "timeout" : "Webhook request failed",
     };
   } finally {
     clearTimeout(timeout);
