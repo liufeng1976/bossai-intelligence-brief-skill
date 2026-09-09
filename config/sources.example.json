@@ -28,11 +28,7 @@
   ],
   "llm": {
     "enabled": false,
-    "baseUrlEnv": "BOSSAI_LLM_BASE_URL",
-    "apiKeyEnv": "BOSSAI_LLM_API_KEY",
-    "modelEnv": "BOSSAI_LLM_MODEL",
-    "defaultBaseUrl": "https://api.openai.com/v1",
-    "defaultModel": "gpt-4.1-mini"
+    "timeoutMs": 45000
   },
   "notification": {
     "enabled": false,

@@ -91,17 +91,9 @@ node bin/bossai-intelligence-brief.mjs validate `
 
 ## AI 复核
 
-默认可在没有模型 API 的情况下使用确定性评分完成三级筛选。配置 `llm.enabled=true` 后，会调用 OpenAI-compatible `/chat/completions` 接口进行第二轮复核。
+默认使用确定性评分完成三级筛选。`llm.enabled=true` 只表示调用方希望由 BossAI Skill Host 进行 governed 语义复核；本 Skill 不再保存 Provider URL/API Key，也不直接调用 OpenAI-compatible Provider。模型选择、Key、计量和路由统一由 BossAI OS 负责。
 
-环境变量示例：
-
-```text
-BOSSAI_LLM_API_KEY=your_key
-BOSSAI_LLM_BASE_URL=https://api.openai.com/v1
-BOSSAI_LLM_MODEL=gpt-4.1-mini
-```
-
-任何密钥都不应写进 Git 仓库。
+本仓库没有模型 Provider Key 配置项。Standalone CLI 在 `llm.enabled=true` 时只报告 `bossai-os-governed-ai-required`；由 BossAI Agent / Skill Host 把已收集证据交给 BossAI OS 执行语义复核。
 
 若运行环境存在 `NODE_TLS_REJECT_UNAUTHORIZED=0`，系统会把“TLS 证书校验已关闭”写入晨报和 CLI 结果。生产环境必须移除该设置并配置正确的 CA 证书。
 

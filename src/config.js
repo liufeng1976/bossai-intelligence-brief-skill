@@ -106,11 +106,8 @@ function normalizeLlm(value) {
   const input = value && typeof value === "object" ? value : {};
   return {
     enabled: input.enabled === true,
-    baseUrlEnv: String(input.baseUrlEnv || "BOSSAI_LLM_BASE_URL"),
-    apiKeyEnv: String(input.apiKeyEnv || "BOSSAI_LLM_API_KEY"),
-    modelEnv: String(input.modelEnv || "BOSSAI_LLM_MODEL"),
-    defaultBaseUrl: String(input.defaultBaseUrl || "https://api.openai.com/v1"),
-    defaultModel: String(input.defaultModel || "gpt-4.1-mini"),
+    // Retained only as a bounded host-side review budget hint. Provider URL,
+    // key and model selection are intentionally not part of the Skill config.
     timeoutMs: normalizeNumber(input.timeoutMs, 45000, "llm.timeoutMs", 5000, 120000, true),
   };
 }

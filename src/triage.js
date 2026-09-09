@@ -96,107 +96,18 @@ export function classifyCandidates(candidates, config) {
   return { mustRead, quickRead, skipped };
 }
 
-export async function applyLlmReview(classified, config, env = process.env, fetchImpl = fetch) {
+export async function applyLlmReview(classified, config, _env = process.env, _fetchImpl = fetch) {
   if (!config.llm.enabled) {
     return { classified, llm: { used: false, reason: "disabled" } };
   }
 
-  const apiKey = env[config.llm.apiKeyEnv];
-  if (!apiKey) {
-    return { classified, llm: { used: false, reason: `missing ${config.llm.apiKeyEnv}` } };
-  }
-
-  const baseUrl = (env[config.llm.baseUrlEnv] || config.llm.defaultBaseUrl).replace(/\/$/, "");
-  const model = env[config.llm.modelEnv] || config.llm.defaultModel;
-  const candidates = [...classified.mustRead, ...classified.quickRead, ...classified.skipped]
-    .slice(0, config.mustReadCount + config.quickReadCount + 20)
-    .map((item) => ({
-      fingerprint: item.fingerprint,
-      title: item.title,
-      summary: item.summary.slice(0, 400),
-      source: item.sourceLabel,
-      score: item.score,
-      matchedTopics: item.matchedTopics,
-    }));
-
-  if (candidates.length === 0) {
-    return { classified, llm: { used: false, reason: "no candidates" } };
-  }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), config.llm.timeoutMs);
-  try {
-    const response = await fetchImpl(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${apiKey}`,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.1,
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "system",
-            content: "You are an exacting intelligence editor. Return valid JSON only. Never invent facts not present in the supplied items.",
-          },
-          {
-            role: "user",
-            content: JSON.stringify({
-              task: "Re-rank the supplied items for a daily brief and assign MUST_READ, QUICK_READ, or SKIP. Keep every supplied fingerprint exactly once. Add a concise why and one actionable contentAngle for MUST_READ items. Respect the requested counts as closely as possible.",
-              language: config.language,
-              topics: config.topics,
-              mustReadCount: config.mustReadCount,
-              quickReadCount: config.quickReadCount,
-              items: candidates,
-              outputSchema: {
-                items: [{ fingerprint: "string", tier: "MUST_READ|QUICK_READ|SKIP", why: "string", contentAngle: "string" }],
-              },
-            }),
-          },
-        ],
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      return { classified, llm: { used: false, reason: `LLM HTTP ${response.status}` } };
-    }
-
-    let payload;
-    try {
-      payload = await response.json();
-    } catch (error) {
-      if (error.name === "AbortError") throw error;
-      return { classified, llm: { used: false, reason: "invalid LLM response" } };
-    }
-    const text = payload?.choices?.[0]?.message?.content;
-    if (typeof text !== "string") {
-      return { classified, llm: { used: false, reason: "invalid LLM response" } };
-    }
-
-    let parsed;
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      return { classified, llm: { used: false, reason: "invalid LLM response" } };
-    }
-    if (!isCompleteLlmReview(parsed?.items, candidates)) {
-      return { classified, llm: { used: false, reason: "invalid LLM review" } };
-    }
-
-    const reviewed = mergeLlmReview(classified, parsed.items, config);
-    return { classified: reviewed, llm: { used: true, model } };
-  } catch (error) {
-    return {
-      classified,
-      // Avoid surfacing transport errors because they can contain the endpoint or credentials.
-      llm: { used: false, reason: error.name === "AbortError" ? "timeout" : "LLM request failed" },
-    };
-  } finally {
-    clearTimeout(timeout);
-  }
+  // Skills do not own Provider credentials or model routing. The standalone
+  // collector remains deterministic; governed semantic review is performed by
+  // the BossAI Skill host through BossAI OS after reading the brief/evidence.
+  return {
+    classified,
+    llm: { used: false, reason: "bossai-os-governed-ai-required" },
+  };
 }
 
 function isCompleteLlmReview(reviewItems, candidates) {

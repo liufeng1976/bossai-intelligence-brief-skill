@@ -88,6 +88,7 @@ Do not claim AI review was used when `meta.llm.used=false`.
 
 This Skill is read-only toward source platforms. It must not:
 
+- accept, store, route, or directly use model Provider API keys; governed model review belongs to BossAI OS / the Skill Host;
 - log in to social platforms;
 - bypass access controls;
 - publish content;
